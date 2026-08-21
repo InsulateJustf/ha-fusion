@@ -8,6 +8,7 @@
 	import DaysSince from '$lib/Main/DaysSince.svelte';
 	import Entities from '$lib/Main/Entities.svelte';
 	import SpotifyPlayer from '$lib/Main/SpotifyPlayer.svelte';
+	import Graph from '$lib/Main/Graph.svelte';
 
 	let { item, sectionName = undefined }: { item: any; sectionName?: string } = $props();
 </script>
@@ -30,6 +31,8 @@
 	<PictureElements sel={item} />
 {:else if item?.type === 'camera'}
 	<Camera sel={item} responsive={false} muted={true} controls={false} />
+{:else if item?.type === 'graph'}
+	<Graph sel={item} />
 {:else if item?.type === 'empty'}
 	<Empty sel={item} />
 {:else}

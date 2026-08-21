@@ -23,6 +23,7 @@
 	import PictureElements from '$lib/Main/PictureElements.svelte';
 	import DaysSince from '$lib/Main/DaysSince.svelte';
 	import SpotifyPlayer from '$lib/Main/SpotifyPlayer.svelte';
+	import Graph from '$lib/Main/Graph.svelte';
 
 	let { isOpen, sel }: { isOpen: boolean; sel: any } = $props();
 
@@ -91,6 +92,15 @@
 			component: DaysSince,
 			props: {
 				sel: selected
+			}
+		},
+		{
+			id: 'graph',
+			type: $lang('graph'),
+			component: Graph,
+			props: {
+				sel: selected,
+				preview: true
 			}
 		},
 		{
@@ -189,6 +199,11 @@
 				break;
 			case 'days_since':
 				openModal(() => import('$lib/Modal/DaysSinceConfig.svelte'), {
+					sel: selected
+				});
+				break;
+			case 'graph':
+				openModal(() => import('$lib/Modal/GraphConfig.svelte'), {
 					sel: selected
 				});
 				break;
@@ -291,7 +306,7 @@
 						{type}
 					</div>
 
-					<div class="preview" class:camera={id === 'camera'} class:button={id === 'button'}>
+					<div class="preview" class:camera={id === 'camera'} class:button={id === 'button'} class:graph={id === 'graph'}>
 						<Component {...props} />
 					</div>
 				</button>
@@ -312,6 +327,11 @@
 		display: flex;
 		align-self: start;
 		min-width: 14.5rem;
+	}
+
+	.graph {
+		padding: 0;
+		overflow: hidden;
 	}
 
 	.container {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { states, connection, lang, ripple, updateDashboard } from '$lib/Stores';
-	import Graph from '$lib/Sidebar/Graph.svelte';
+	import Graph from '$lib/Main/Graph.svelte';
 	import Select from '$lib/Components/Select.svelte';
 	import InputClear from '$lib/Components/InputClear.svelte';
 	import ConfigModal from '$lib/Modal/ConfigModal.svelte';
@@ -15,6 +15,7 @@
 	}: { isOpen: boolean; sel: GraphItem; demo?: string } = $props();
 
 	let name = $state(sel?.name);
+	let color = $state(sel?.color || '#ffffff');
 
 	let options = $state<{ id: string; label: string }[]>();
 	let stroke = $state(sel?.stroke);
@@ -42,6 +43,12 @@
 		const value = minMax(event?.target?.value);
 		sel = updateDashboard(sel, (live) => updateObj(live, 'stroke', value));
 		if (numberElement) numberElement.value = String(value);
+	}
+
+	function handleColorChange(event: Event) {
+		const target = event.target as HTMLInputElement;
+		color = target.value;
+		sel = updateDashboard(sel, (live) => updateObj(live, 'color', target.value));
 	}
 
 	connection.subscribe(async (conn) => {
@@ -79,12 +86,7 @@
 		<h2>{$lang('preview')}</h2>
 
 		<div class="preview">
-			<Graph
-				entity_id={sel?.entity_id}
-				name={sel?.name}
-				period={sel?.period}
-				stroke={minMax(stroke)}
-			/>
+			<Graph {sel} preview={true} />
 		</div>
 
 		<h2>{$lang('entity')}</h2>
@@ -135,25 +137,17 @@
 			/>
 		{/if}
 
-		<h2>start_time</h2>
+		<h2>{$lang('color')}</h2>
 
-		<input
-			class="input"
-			type="text"
-			placeholder={new Date(Date.now() - 2629800 * 1000).toISOString()}
-			autocomplete="off"
-			spellcheck="false"
-		/>
-
-		<h2>end_time</h2>
-
-		<input
-			class="input"
-			type="text"
-			placeholder={new Date().toISOString()}
-			autocomplete="off"
-			spellcheck="false"
-		/>
+		<div class="color-container">
+			<input
+				type="color"
+				class="color-input"
+				value={color}
+				oninput={handleColorChange}
+			/>
+			<span class="color-value">{color}</span>
+		</div>
 
 		<h2>{$lang('size')}</h2>
 
@@ -193,5 +187,36 @@
 <style>
 	.preview {
 		height: 9rem;
+		overflow: hidden;
+	}
+
+	.color-container {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.color-input {
+		width: 3rem;
+		height: 2rem;
+		padding: 0;
+		border: none;
+		border-radius: 0.4rem;
+		cursor: pointer;
+		background: none;
+	}
+
+	.color-input::-webkit-color-swatch-wrapper {
+		padding: 0;
+	}
+
+	.color-input::-webkit-color-swatch {
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		border-radius: 0.4rem;
+	}
+
+	.color-value {
+		color: rgba(255, 255, 255, 0.7);
+		font-size: 0.9rem;
 	}
 </style>

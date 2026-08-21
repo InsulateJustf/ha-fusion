@@ -107,6 +107,7 @@
 			'picture_elements',
 			'camera',
 			'spotify_player_large',
+			'graph',
 			'entities'
 		];
 		return `

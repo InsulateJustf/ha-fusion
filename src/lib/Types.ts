@@ -227,6 +227,7 @@ export interface GraphItem {
 	entity_id?: string;
 	period?: string;
 	stroke?: number;
+	color?: string;
 	hide_mobile?: boolean;
 }
 
