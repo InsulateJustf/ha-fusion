@@ -6,6 +6,11 @@ env:
 
 on:
   workflow_dispatch:
+    inputs:
+      custom_tag:
+        description: 'Custom Docker image tag (leave empty for branch name)'
+        required: false
+        type: string
   release:
     types: [published]
 
@@ -38,10 +43,11 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          # release tags produce <version> + latest, manual runs from a branch produce <branch>
+          # release tags produce <version> + latest, manual runs from a branch produce <branch> or custom tag
           tags: |
             type=semver,pattern={{version}}
             type=ref,event=branch
+            type=raw,value=${{ inputs.custom_tag }},enable=${{ inputs.custom_tag != '' }}
           flavor: |
             latest=auto
 
