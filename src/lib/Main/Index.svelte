@@ -82,8 +82,18 @@
 		return items;
 	}
 
-	function sectionGroupPut(_to: any, _from: any, dragEl: HTMLElement): boolean {
+	function sectionGroupPut(toSortable: any, fromSortable: any, dragEl: HTMLElement): boolean {
 		const dragType = dragEl.dataset.sectionType;
+		// toSortable is a Sortable instance, toSortable.el is the container DOM element
+		const targetEl = toSortable?.el;
+		const targetType = targetEl?.dataset?.sectionType;
+		
+		// Allow vertical-stack inside horizontal-stack
+		if (targetType === 'horizontal-stack' && dragType === 'vertical-stack') {
+			return true;
+		}
+		
+		// Block horizontal-stack, vertical-stack, and scenes from being dropped elsewhere
 		if (dragType === 'horizontal-stack' || dragType === 'vertical-stack' || dragType === 'scenes') {
 			return false;
 		}
@@ -152,6 +162,7 @@
 
 				<div
 					class="horizontal-stack"
+					data-section-type="horizontal-stack"
 					style:min-height="{stackHeight}px"
 					style:outline="2px dashed {$editMode ? '#ffc008' : 'transparent'}"
 					style:transition="min-height {$motion}ms ease, outline {$motion / 2}ms ease"
